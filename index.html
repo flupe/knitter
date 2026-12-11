@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>knitter</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <aside class="side-panel">
+    <div class="side-controls">
+      <h1>knitter</h1>
+      <form class="options" autocomplete="off">
+        <input class="pattern-name" name="name" placeholder="untitled" spellcheck="false">
+        <div class="actions">
+          <button type="button" data-action="export-json">save</button>
+          <button type="button" data-action="import">open</button>
+          <button type="button" data-action="clear">clear</button>
+          <button type="button" popovertarget="punchcard">export <kbd>P</kbd></button>
+        </div>
+      </form>
+      <section id="yarns">
+        <h2>yarns</h2>
+      </section>
+      <section id="layers">
+        <h2>layers</h2>
+      </section>
+      <form class="options" id="options" autocomplete="off">
+        <fieldset>
+          <legend>editor</legend>
+          <label><input type="checkbox" name="showRepeats"> repeats</label>
+          <label class="number">copies <input type="number" name="repeats" min="1" max="6"></label>
+        </fieldset>
+      </form>
+      <details class="help">
+        <summary>?</summary>
+        <dl>
+          <dt>Grid</dt>
+          <dd>D: draw with the pattern yarn, or with the background yarn with a right-drag (or Alt / Ctrl + drag), E: erase, making cells transparent so the layers below show. Cells no layer defines are background. Cells the selected layer did not draw (pattern or background) are dimmed. Repeats are drawn to the right, and can be painted on too. Tools are greyed out when they cannot act on what is selected (an effect counts as the node it is on): draw, erase and select need a layer; move works on anything. Your choice comes back when you select something it works on.</dd>
+          <dt>Select</dt>
+          <dd>S, then drag a rectangle (arrows nudge it). M, the move tool: drag (or use the arrows) to move the selection, or, with nothing selected, the whole selected layer or group, with its masks' shapes (with an effect selected, its layer or group; yarn chunks stay put). Moving a selection: only its pattern and background stitches move (transparent cells too when opaque is checked); chunks are copied along and take precedence over the ones in their way; an original stays if stitches outside the selection still use it, and identical neighbouring chunks are merged. Del clears it, Esc deselects.</dd>
+          <dt>Scroll</dt>
+          <dd>Wheel to move up the pattern, Ctrl + wheel to zoom. Home: back to the first row, End: last painted row.</dd>
+          <dt>Gutter</dt>
+          <dd>Drag on free space to add a yarn chunk. Drag a chunk to move it, drag its edges to resize it. Click to pick yarns (free space: default yarns), right-click to delete.</dd>
+          <dt>Layers</dt>
+          <dd>The design is all the visible layers combined; hidden layers are left out of the card. Drawing, erasing and moving only affect the selected layer (the others are dimmed in the grid). Click a row to select it, drag it to move it (also into or out of a group: below the bottom row of a group, move the pointer left to come out of it), double-click its name to rename it. By default, what is shown is the result, effects applied (a dithered picture shows as its stitches, a mask cuts what it applies to); Alt + click a row (or U) to show it unaffected by effects (its own and its groups'), on top (its row gets a dashed outline). The + menu adds a layer, image, noise or group; the fx menu adds an effect to the selected row. Ctrl + A selects the whole layer; split moves the selected stitches to a new layer. Flatten turns the selected row (with an effect selected, its node) into a plain layer of what it shows, its effects applied (disabled ones dropped; infinite repeats and noise over the card's rows); a group becomes one layer of all it holds. Its groups' effects still apply. Flattening works at the editor's resolution, so it is lossy: an image or noise not dithered becomes a picture of what it shows (grey values and transparency), one pixel per stitch, which can still be dithered.</dd>
+          <dt>Image</dt>
+          <dd>Drop a picture on the grid (or + → image) to draw over it: it is shown over the stitches, and makes none. Select it to move it (drag inside it), resize it (drag a corner; Shift: freely) or rotate it (drag the dot above it; Shift: in 15° steps); its options set its size, rotation, opacity and flips. None of this changes the picture itself. Pictures are kept in the browser, and saved files include them.</dd>
+          <dt>Effects</dt>
+          <dd>A layer, group, image or noise can have a chain of effects (repeat, mask, dither), listed under its row, applied in order from the top: masking then repeating repeats the masked part, repeating then masking cuts the copies. Fx → repeat, mask or dither adds one to the selected row (after the selected effect, if one is). Drag an effect to reorder its chain, or onto another row to move it there (first in its chain); click its dot on the line to switch it off (hollow: skipped) or on, delete removes it, dup copies it. Effects on a group apply to everything in it together. Selecting an effect shows its row as it is at that step: what follows is dimmed, and a picture or noise masked before a dither shows as grey values, cut by the mask, rather than as stitches. Click the icon of a row with effects or children to fold it.</dd>
+          <dt>Dither</dt>
+          <dd>A dither effect turns the grey values of what it applies to into stitches, dark ones becoming pattern stitches (background ones, inverted) and transparent parts staying transparent. Images count by their picture, layers as black (pattern stitches) and white (background ones). Floyd–Steinberg spreads each stitch's error to its neighbours (across the seam too, the knitting being round); ordered (Bayer) gives a regular texture; threshold cuts at the level. A higher level makes more pattern stitches. Drawing on a dithered layer shows only through the dithering.</dd>
+          <dt>Group</dt>
+          <dd>+ → group puts the selected row in a group; drag other rows into it. A group keeps layers together, so they are moved (move tool, arrows), hidden and deleted as one, and its effects apply to them all. Ungroup takes them out again (once it has no effects). Click its icon to fold or unfold it in the list.</dd>
+          <dt>Noise</dt>
+          <dd>+ → noise adds grey values (Perlin noise) everywhere, or, with a selection, masked to the selection; like an image, it makes no stitches until dithered (until then, it is shown in grey over the grid). Seamless (the default), it goes round the columns without a seam: its scale (feature size, in stitches) is then rounded so that a whole number of features fit across. Detail adds finer octaves, stretch makes the features taller or flatter, contrast spreads the greys; new seed draws another noise. The move tool slides it.</dd>
+          <dt>Mask</dt>
+          <dd>A mask effect clips to its shape: rows, or a rectangle (whose columns may wrap round). What lies outside is transparent; inverted, what lies inside. A mask after a repeat clips its copies, so an infinite repeat can be limited to a region. The selected mask's shape is outlined in blue: drag its edges to resize it.</dd>
+          <dt>Repeat</dt>
+          <dd>A repeat effect stamps copies of what it applies to along a vector (any direction), the given number of times, or over the whole card when infinite, also the other way when both ways; where copies overlap, the one closest to the original is on top. Repeats can follow repeats. Drawing on a selected layer (not possible on a group: select one of its layers) goes through all the repeats applying to it, its own and its groups', as shown: the pointer is brought back, repeat by repeat from the outermost, to the copy that puts it closest to (or inside) the box of what that repeat repeats, like a modulo; with an effect selected, only through the repeats up to it, and what follows it in the chain (or its groups' effects) is dimmed like other layers, without cursors. Shown unaffected (U, or Alt + click), it is drawn on exactly where clicked. The cell drawn on is outlined in orange, and everywhere it shows in white. Select a repeat to show its content's box, its copies, and its vector from the origin (the centre of the box, ringed); drag the vector's tip to change it.</dd>
+          <dt>Yarns</dt>
+          <dd>Click a yarn to change its colour and label.</dd>
+          <dt>Card</dt>
+          <dd>Export (P) opens the punchcard, with the transform and card options. In the preview, the outlined rows are those shown in the editor: drag the outline (or click anywhere) to scroll the editor. Drag the edges of the panes to resize them. Ctrl + Alt + F mirrors the editor and preview left to right (the gutter and row numbers stay put); it only changes the view, not the pattern or the card (it is remembered across reloads). Ctrl + Alt + R turns the editor a quarter clockwise, the same way: row 1 on the left and the fabric running right, the yarn gutter along the top, the preview in a strip above, at the same size (drag its bottom edge to resize it). Mirrored as well, row 1 is then on the right.</dd>
+          <dt>View</dt>
+          <dd>Wheel scrolls, Ctrl + wheel zooms. Drag with Space held (or with the middle button) to pan in any direction; Shift + wheel pans sideways. Home goes back to row 1 and the left. The pattern can be moved aside to reach what lies beyond it, like the handles of a large image (which only shows over the pattern).</dd>
+          <dt>Fields</dt>
+          <dd>Drag a number field up or down to change it (Shift: faster, Alt: finer), or click it to type. A drag, or a slider's, is one step to undo.</dd>
+          <dt>Undo</dt>
+          <dd>Ctrl + Z, Ctrl + Shift + Z.</dd>
+        </dl>
+      </details>
+    </div>
+    <div class="resize-handle" id="resize-handle" title="Drag to resize, double-click to reset"></div>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </aside>
+
+  <section class="preview-pane">
+    <h2>preview</h2>
+    <div class="preview-area">
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="preview-frame">
+          <canvas class="pattern-preview" id="pattern-preview"></canvas>
+          <div class="preview-window" title="Drag to scroll the editor"></div>
+        </div>
+        <p class="preview-empty">empty</p>
+      </div>
+    </div>
+    <div class="resize-handle" id="preview-resize-handle" title="Drag to resize, double-click to reset"></div>
+  </section>
+
+  <main class="board">
+    <div class="toolbar" id="toolbar"></div>
+    <div class="board-area">
+      <div class="board-canvases" id="board">
+        <canvas class="gutter" id="gutter"></canvas>
+        <div class="grid-wrap">
+          <canvas class="grid" id="grid"></canvas>
+          <div class="selection-layer" id="selection-layer" hidden></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="sheet" id="punchcard" popover>
+    <header class="sheet-header">
+      <h3>punchcard</h3>
+      <p class="card-info" id="card-info"></p>
+      <button type="button" popovertarget="punchcard" popovertargetaction="hide">close</button>
+    </header>
+    <div class="sheet-body">
+      <form class="options sheet-options" autocomplete="off">
+        <fieldset>
+          <legend>transforms</legend>
+          <label><input type="checkbox" name="doubleJacquard"> double jacquard</label>
+          <label><input type="checkbox" name="interleave"> interleave columns</label>
+        </fieldset>
+        <fieldset>
+          <legend>card</legend>
+          <label><input type="checkbox" name="loop"> loop</label>
+          <label><input type="checkbox" name="roundEven"> even row count</label>
+          <label class="number">label offset <input type="number" name="labelOffset" min="0" max="40"></label>
+          <label class="number">extra rows <input type="number" name="padRows" min="0" max="500"></label>
+          <label class="number">min. rows <input type="number" name="minRows" min="0" max="999"></label>
+        </fieldset>
+        <fieldset>
+          <legend>export</legend>
+          <label><input type="checkbox" name="exportLabels"> with labels</label>
+          <div class="actions">
+            <button type="button" data-action="export-svg">export svg</button>
+          </div>
+        </fieldset>
+      </form>
+      <div class="sheet-preview">
+        <div class="card-preview" id="card-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog" id="picker" popover></div>
+  <div class="dialog" id="yarn-editor" popover></div>
+</body>
+</html>

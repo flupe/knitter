@@ -1,0 +1,1351 @@
+:root {
+  color-scheme: dark;
+  --bg: #101010;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --rule: #333;
+  --accent: #f0b060;
+  --danger: #ff7a66;
+  --card: #d4d4d4;
+  --pad: 16px;          /* panel padding */
+  --section-gap: 24px;  /* between the sections of a panel */
+  --mono: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font: 12px/1.5 var(--mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: var(--side-width, 380px) var(--preview-width, 160px) 1fr;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+legend {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+h2,
+legend {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Buttons and the add menus: one height, so that 16px icons sit on whole
+   pixels in them. */
+button:not(.node-icon),
+select.add-menu {
+  box-sizing: border-box;
+  height: 26px;
+}
+
+button {
+  padding: 0 10px;
+  background: none;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button:not(.node-icon):hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+button:disabled {
+  color: var(--muted);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+button.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+button.danger:hover:not(:disabled) {
+  color: var(--bg);
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+button.danger:disabled {
+  color: var(--muted);
+  border-color: var(--rule);
+}
+
+input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+input[type="number"],
+input:not([type]) {
+  padding: 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  outline: none;
+}
+
+input[type="number"]:focus,
+input:not([type]):focus {
+  border-bottom-color: var(--text);
+}
+
+/* Swatches (yarn panel and dialogs) */
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--yarn);
+  border: none;
+}
+
+.swatch:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--yarn);
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
+}
+
+.swatch[aria-pressed="true"],
+.swatch[aria-pressed="true"]:hover {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Side panel */
+
+.side-panel {
+  position: relative;
+  height: 100vh;
+  min-height: 0;
+}
+
+.side-controls {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--pad);
+}
+
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle:hover,
+.resize-handle.dragging {
+  background: var(--rule);
+}
+
+/* Yarns */
+
+.yarn-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 10px;
+}
+
+.swatch.add-yarn {
+  color: var(--muted);
+  background: none;
+  border: 1px dashed var(--muted);
+}
+
+.swatch.add-yarn:hover {
+  color: var(--text);
+  background: none;
+  border-color: var(--text);
+  outline: none;
+}
+
+/* Layers */
+
+.layer-list {
+  position: relative;
+  display: grid;
+  margin-bottom: 8px;
+}
+
+.layer-entry:first-child .layer {
+  border-top: 1px solid var(--rule);
+}
+
+/* An entry: its eye, the tree lines leading to it, then its row. The lines
+   start below a group's row. */
+.layer-entry {
+  --indent: 28px;
+  --eye-column: 30px;
+  --guide-x: 18px;   /* the middle of a row's kind icon */
+  --guide: #5a5a5a;
+  display: flex;
+}
+
+.tree-guide {
+  position: relative;
+  flex: 0 0 var(--indent);
+}
+
+.tree-guide.pipe::before,
+.tree-guide.tee::before,
+.tree-guide.tee::after,
+.tree-guide.elbow::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--guide-x) - 1px);
+  border-color: var(--guide);
+  border-style: solid;
+  border-width: 0;
+}
+
+.tree-guide.pipe::before,
+.tree-guide.tee::before {
+  top: 0;
+  bottom: 0;
+  border-left-width: 2px;
+}
+
+.tree-guide.tee::after {
+  top: 50%;
+  right: 0;
+  margin-top: -1px;
+  border-top-width: 2px;
+}
+
+.tree-guide.elbow::before {
+  top: 0;
+  right: 0;
+  height: calc(50% + 1px);
+  border-left-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-left-radius: 5px;
+}
+
+/* Effect steps: the same lines, square, with a dot where each step leaves
+   the line. */
+.tree-guide.step::before,
+.tree-guide.step-last::before,
+.tree-guide.step::after,
+.tree-guide.step-last::after {
+  content: "";
+  position: absolute;
+  border-color: var(--guide);
+  border-style: solid;
+  border-width: 0;
+}
+
+.tree-guide.step::before,
+.tree-guide.step-last::before {
+  left: calc(var(--guide-x) - 1px);
+  top: 0;
+  border-left-width: 2px;
+}
+
+.tree-guide.step::before {
+  bottom: 0;
+}
+
+.tree-guide.step-last::before {
+  height: calc(50% + 1px);
+}
+
+.tree-guide.step::after,
+.tree-guide.step-last::after {
+  left: calc(var(--guide-x) - 1px);
+  right: 0;
+  top: 50%;
+  margin-top: -1px;
+  border-top-width: 2px;
+}
+
+/* The step's dot: a checkbox switching the effect on (filled) or off
+   (hollow), its hit area larger than the dot. */
+input.step-toggle {
+  --dot: var(--guide);
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--guide-x) - 9px);
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--dot) 4.5px, transparent 5px);
+  cursor: pointer;
+}
+
+input.step-toggle:not(:checked) {
+  background: radial-gradient(circle, var(--bg) 3px, var(--dot) 3.5px, var(--dot) 5px, transparent 5.5px);
+}
+
+input.step-toggle:hover {
+  --dot: var(--text);
+}
+
+input.step-toggle:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.layer.effect .layer-name {
+  color: var(--muted);
+}
+
+.eye-cell {
+  flex: 0 0 var(--eye-column);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The effect switch of a repeat or mask row: a checkbox drawn as a toggle,
+   its knob a gradient. */
+input.switch {
+  --knob: var(--muted);
+  --knob-x: 8px;
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at var(--knob-x) 50%, var(--knob) 5px, transparent 5.5px), var(--rule);
+  cursor: pointer;
+}
+
+input.switch:checked {
+  --knob: var(--accent);
+  --knob-x: 20px;
+  background-color: rgb(240 176 96 / 0.3);
+}
+
+input.switch:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The visibility checkbox of a row, drawn as an eye, open or closed. */
+input.eye {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 18px;
+  margin: 0;
+  background: url("icons/eye-closed.svg") center / 18px 14px no-repeat;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input.eye:checked {
+  background-image: url("icons/eye-open.svg");
+}
+
+input.eye:hover {
+  background-color: var(--rule);
+}
+
+input.eye:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.layer {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 10px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.layer[aria-current="true"] {
+  background: #1c1c1c;
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+.layer.dragging {
+  opacity: 0.4;
+}
+
+/* The kind of a node: layer, repeat or mask. */
+.node-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: center / contain no-repeat;
+}
+
+.node-icon.kind-layer { background-image: url("icons/layer.svg"); }
+.node-icon.kind-repeat { background-image: url("icons/repeat.svg"); }
+.node-icon.kind-mask { background-image: url("icons/mask.svg"); }
+.node-icon.kind-image { background-image: url("icons/image.svg"); }
+.node-icon.kind-dither { background-image: url("icons/dither.svg"); }
+.node-icon.kind-noise { background-image: url("icons/noise.svg"); }
+.node-icon.kind-group { background-image: url("icons/group.svg"); }
+
+.layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+input.layer-name {
+  user-select: text;
+}
+
+.layer-count {
+  color: var(--muted);
+}
+
+.layer-count.off {
+  opacity: 0.45;
+}
+
+.drop-line {
+  position: absolute;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.drop-line[hidden] {
+  display: none;
+}
+
+.layer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.layer-actions button {
+  padding-inline: 6px;
+}
+
+.node-options {
+  margin-top: var(--pad);
+}
+
+.node-options[hidden],
+fieldset label[hidden] {
+  display: none;
+}
+
+fieldset .actions.wide {
+  grid-column: 1 / -1;
+}
+
+fieldset .number.wide {
+  grid-column: 1 / -1;
+  justify-content: start;
+}
+
+.node-options select {
+  box-sizing: border-box;
+  height: 26px;
+  font: inherit;
+  color: inherit;
+  background: var(--field, #1a1a1a);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+.node-options select:hover,
+.node-options select:focus-visible {
+  border-color: var(--text);
+  outline: none;
+}
+
+/* Board */
+
+.board {
+  display: flex;
+  gap: 8px;
+  height: 100vh;
+  padding-inline: 8px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.board canvas {
+  display: block;
+  height: 100%;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.gutter {
+  width: 56px;
+}
+
+.grid {
+  width: 100%;
+  cursor: crosshair;
+}
+
+/* Space held: dragging pans the view. */
+.board.panning,
+.board.panning canvas {
+  cursor: grab !important;
+}
+
+.board.panning.dragging,
+.board.panning.dragging canvas {
+  cursor: grabbing !important;
+}
+
+/* Options */
+
+#options {
+  display: grid;
+  gap: var(--section-gap);
+}
+
+.pattern-name {
+  width: 100%;
+  font-weight: 700;
+}
+
+.pattern-name + .actions {
+  margin-top: 12px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 16px;
+}
+
+fieldset legend {
+  float: left;
+  grid-column: 1 / -1;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+fieldset .number {
+  justify-content: space-between;
+}
+
+fieldset .number input {
+  box-sizing: border-box;
+  width: calc(5ch + 36px);   /* 5 digits, the padding and the spin buttons */
+  padding: 3px 4px 3px 6px;
+  text-align: right;
+  background: var(--field, #1a1a1a);
+  border: 1px solid var(--rule);
+}
+
+fieldset .number input:focus {
+  border-color: var(--text);
+}
+
+/* Number fields are dragged up and down (fields.js); typed in once focused. */
+input[type="number"] {
+  cursor: ns-resize;
+}
+
+input[type="number"]:focus {
+  cursor: text;
+}
+
+body.dragging-number,
+body.dragging-number * {
+  cursor: ns-resize !important;
+  user-select: none;
+}
+
+/* Sliders: a thin track, filled up to a square thumb, and the value after it. */
+fieldset .slider {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 9ch 1fr 6ch;
+  align-items: center;
+  gap: 12px;
+}
+
+fieldset .slider output {
+  color: var(--muted);
+  text-align: right;
+}
+
+input[type="range"] {
+  --track: var(--rule);
+  --fill: var(--accent);
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--track);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--fill);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: var(--text);
+  border: none;
+  border-radius: 1px;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(var(--fill), var(--fill)) 0 / var(--progress, 50%) 100% no-repeat, var(--track);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  background: var(--text);
+  border-radius: 1px;
+}
+
+input[type="range"]:hover::-moz-range-thumb,
+input[type="range"]:focus-visible::-moz-range-thumb {
+  background: var(--accent);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  background: var(--accent);
+}
+
+input[type="range"]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.actions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* Preview pane: the whole design, as wide as the pane */
+
+.preview-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+
+.preview-pane > h2 {
+  padding: var(--pad) 12px 0;
+}
+
+/* Sized for the scroller inside, which may be turned (body.rotated). */
+.preview-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.preview-scroll {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  padding: 4px 12px var(--pad);
+}
+
+.preview-frame {
+  position: relative;
+  margin-bottom: var(--pad);
+}
+
+.preview-frame[hidden],
+.preview-empty[hidden] {
+  display: none;
+}
+
+.pattern-preview {
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.preview-window {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  border: 1px solid var(--accent);
+  background: rgb(240 176 96 / 0.08);
+  cursor: grab;
+  touch-action: none;
+}
+
+.preview-window.dragging {
+  cursor: grabbing;
+}
+
+.preview-window[hidden] {
+  display: none;
+}
+
+.preview-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Punchcard sheet: full height, half width, on the right */
+
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: 50vw;
+  min-width: 0;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: none;
+  border-left: 1px solid var(--muted);
+}
+
+.sheet:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.sheet-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sheet-header .card-info {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.sheet-options {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--pad);
+  overflow-y: auto;
+  border-right: 1px solid var(--rule);
+}
+
+.sheet-options fieldset {
+  grid-template-columns: 1fr;
+}
+
+.sheet-preview {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--pad) calc(var(--pad) * 2);
+}
+
+.card-preview {
+  position: relative;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.card-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.card-preview .card {
+  fill: var(--card);
+}
+
+.card-preview .overlap {
+  fill: rgb(0 0 0 / 0.12);
+}
+
+.card-preview .holes,
+.card-preview .sprockets {
+  fill: var(--bg);
+}
+
+.card-preview .labels {
+  font-family: var(--mono);
+}
+
+.card-preview .row-number {
+  fill: #6a6a6a;
+}
+
+.card-preview .yarn-label {
+  fill: #000;
+  font-weight: 700;
+}
+
+.card-preview .yarn-label.same {
+  fill: #8a8a8a;
+  font-weight: 400;
+}
+
+.card-window {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+
+/* Dialogs */
+
+.dialog {
+  position: fixed;
+  inset: auto;
+  width: 240px;
+  margin: 0;
+  padding: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--muted);
+}
+
+.dialog h3 {
+  margin-bottom: 12px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.dialog-field input {
+  color: var(--text);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Colour picker */
+
+.color-picker {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cp-field,
+.cp-hue {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.cp-field {
+  height: 140px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent),
+    var(--hue);
+}
+
+.cp-hue {
+  height: 12px;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.cp-thumb {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  outline: 1px solid #000;
+  pointer-events: none;
+}
+
+.cp-hue .cp-thumb {
+  top: 50%;
+  height: 16px;
+  width: 6px;
+}
+
+.cp-hex-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.cp-hex {
+  width: 8ch;
+  color: var(--text);
+}
+
+/* Help */
+
+.help {
+  margin-top: auto;
+  color: var(--muted);
+}
+
+.help summary {
+  width: 24px;
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid var(--muted);
+}
+
+.help summary:hover,
+.help[open] summary {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.help summary::-webkit-details-marker {
+  display: none;
+}
+
+.help dl {
+  margin: 8px 0 0;
+}
+
+.help dt {
+  color: var(--text);
+}
+
+.help dd {
+  margin: 0 0 8px;
+}
+
+/* Toolbar */
+
+.board {
+  flex-direction: column;
+  gap: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px;
+}
+
+.toolbar button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+kbd {
+  font: inherit;
+  color: var(--muted);
+}
+
+button[aria-pressed="true"] kbd,
+button:hover kbd {
+  color: inherit;
+}
+
+.toolbar-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.toolbar-option[hidden] {
+  display: none;
+}
+
+.toolbar-hint {
+  margin-left: 8px;
+  color: var(--muted);
+}
+
+/* Sized for the board inside, which may be turned (body.rotated). */
+.board-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+}
+
+.board-canvases {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 8px;
+}
+
+/* Selection: marching ants */
+
+.grid-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Over the grid, right of the row numbers (40px, NUMBERS_WIDTH in editor.js). */
+.selection-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40px;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.selection-layer[hidden] {
+  display: none;
+}
+
+.selection {
+  --ant: 8px;
+  position: absolute;
+  background-color: rgb(255 255 255 / 0.15);
+  background-image:
+    linear-gradient(to right, #fff 50%, #000 50%),
+    linear-gradient(to right, #fff 50%, #000 50%),
+    linear-gradient(to bottom, #fff 50%, #000 50%),
+    linear-gradient(to bottom, #fff 50%, #000 50%);
+  background-size: var(--ant) 1px, var(--ant) 1px, 1px var(--ant), 1px var(--ant);
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-position: 0 0, 0 100%, 0 0, 100% 0;
+  animation: marching-ants 0.6s linear infinite;
+}
+
+@keyframes marching-ants {
+  to {
+    background-position: var(--ant) 0, calc(-1 * var(--ant)) 100%, 0 calc(-1 * var(--ant)), 100% var(--ant);
+  }
+}
+
+/* The add menus: native selects dressed as buttons, an icon before their
+   label. */
+select.add-menu {
+  font: inherit;
+  color: var(--text);
+  /* 16px, at whole pixels: (26 - 2 border - 16) / 2 from the top. */
+  background: no-repeat 6px 4px / 16px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  padding: 0 6px 0 28px;
+  cursor: pointer;
+}
+
+select.add-menu.add-layer { background-image: url("icons/add-layer.svg"); }
+
+/* An icon alone, no label. */
+select.add-menu.add-layer {
+  padding-left: 26px;
+}
+select.add-menu.add-effect { background-image: url("icons/add-effect.svg"); }
+
+select.add-menu:hover,
+select.add-menu:focus-visible {
+  background-color: var(--rule);
+  outline: none;
+}
+
+/* Popup lists. Browsers drawing them themselves (Firefox, for now) take
+   the colours and font; options' icons are left out there. */
+select option {
+  font: inherit;
+  color: var(--text);
+  background: #161616;
+}
+
+select option .node-icon {
+  display: none;
+}
+
+/* Where selects can be styled whole (appearance: base-select), every list
+   is drawn like the rest of the panel: a dark box, a rule round it, rows
+   lighting up under the pointer (with their icon, in the add menus), the
+   chosen one in the accent colour. See fields.js for a Firefox fix. */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  select::picker-icon {
+    color: var(--muted);
+  }
+
+  select::picker(select) {
+    margin-top: 2px;
+    padding: 4px 0;
+    color: var(--text);
+    background: #161616;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 14px 4px 10px;
+    cursor: pointer;
+  }
+
+  select option .node-icon {
+    display: block;
+  }
+
+  /* Placeholders (a menu's label): not a choice. */
+  select option[hidden] {
+    display: none;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--rule);
+    outline: none;
+  }
+
+  select option:checked {
+    color: var(--accent);
+  }
+
+  select option::checkmark {
+    display: none;
+  }
+}
+
+/* Selected with Alt: shown unaffected by its groups. */
+.layer.raw[aria-current="true"] {
+  box-shadow: inset 2px 0 var(--accent);
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+}
+
+/* A group's icon folds and unfolds it. Folded: a small marker under the icon. */
+button.node-icon {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+button.node-icon:hover {
+  background-color: var(--rule);
+}
+
+button.node-icon:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+button.node-icon.folded::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  border: 4px solid transparent;
+  border-top-color: var(--text);
+  border-bottom: none;
+}
+
+
+/* Turned a quarter clockwise (Ctrl + Alt + R): the preview is a strip above
+   the board. Both are laid out as usual, with their width and height
+   swapped, then turned: row 1 on the left, the gutter along the top. */
+body.rotated {
+  grid-template-columns: var(--side-width, 380px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+body.rotated .side-panel {
+  grid-row: 1 / span 2;
+}
+
+body.rotated .preview-pane {
+  grid-column: 2;
+  grid-row: 1;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* As high as the column is wide (less its borders), so the preview, turned,
+   is drawn at the same size. */
+body.rotated .preview-area {
+  flex: none;
+  height: calc(var(--preview-width, 160px) - 2px);
+}
+
+body.rotated .board {
+  grid-column: 2;
+  grid-row: 2;
+  height: auto;
+  min-height: 0;
+}
+
+body.rotated .preview-scroll,
+body.rotated .board-canvases {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: 100cqh;
+  height: 100cqw;
+  transform-origin: 0 0;
+  transform: translateX(100cqw) rotate(90deg);
+}
+
+/* Flipped too: mirrored on screen after turning, row 1 on the right. */
+body.rotated.flipped .preview-scroll,
+body.rotated.flipped .board-canvases {
+  transform: scaleX(-1) rotate(90deg);
+}
+
+body.rotated #preview-resize-handle {
+  top: auto;
+  left: 0;
+  width: auto;
+  height: 6px;
+  cursor: row-resize;
+}
+
+/* Short designs start at the strip's left (the scroller's end, turned). */
+body.rotated .preview-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+body.rotated .preview-frame {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+/* Its start (the scroller's end, turned) in line with the heading. */
+body.rotated .preview-scroll {
+  padding-bottom: 12px;
+}
+
+/* Mirrored, the scroller's start is on the left: short designs start there. */
+body.rotated.flipped .preview-scroll {
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+body.rotated.flipped .preview-frame {
+  margin-top: 0;
+}

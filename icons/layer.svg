@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#c9c9c9">
+  <rect x="0.5" y="0.5" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="4.3" y="0.5" width="3.2" height="3.2" rx=".5"/>
+  <rect x="8.1" y="0.5" width="3.2" height="3.2" rx=".5"/>
+  <rect x="11.9" y="0.5" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="0.5" y="4.3" width="3.2" height="3.2" rx=".5"/>
+  <rect x="4.3" y="4.3" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="8.1" y="4.3" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="11.9" y="4.3" width="3.2" height="3.2" rx=".5"/>
+  <rect x="0.5" y="8.1" width="3.2" height="3.2" rx=".5"/>
+  <rect x="4.3" y="8.1" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="8.1" y="8.1" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="11.9" y="8.1" width="3.2" height="3.2" rx=".5"/>
+  <rect x="0.5" y="11.9" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+  <rect x="4.3" y="11.9" width="3.2" height="3.2" rx=".5"/>
+  <rect x="8.1" y="11.9" width="3.2" height="3.2" rx=".5"/>
+  <rect x="11.9" y="11.9" width="3.2" height="3.2" rx=".5" opacity=".14"/>
+</svg>
